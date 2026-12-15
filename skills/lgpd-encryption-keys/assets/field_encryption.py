@@ -58,4 +58,9 @@ def compute_blind_index(blind_key: bytes, value: str) -> str:
     """Use uma chave exclusiva para o índice, separada das chaves AES."""
     if len(blind_key) < 32:
         raise ValueError("A chave do índice cego deve ter pelo menos 32 bytes")
-    return hmac.digest(blind_key, value.strip().lower().encode(), "sha256").hex()
+    # Match ECMAScript trim(), including the BOM but excluding U+0085.
+    whitespace = (
+        "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
+        "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+    )
+    return hmac.digest(blind_key, value.strip(whitespace).lower().encode(), "sha256").hex()

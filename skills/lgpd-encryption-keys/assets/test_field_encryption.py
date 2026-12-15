@@ -6,6 +6,12 @@ from field_encryption import Keyring, compute_blind_index, decrypt_field, encryp
 
 
 class FieldEncryptionTest(unittest.TestCase):
+    def test_trim_matches_javascript(self):
+        key = b"\x22" * 32
+        expected = compute_blind_index(key, "alice")
+        self.assertEqual(compute_blind_index(key, "\ufeff Alice\u00a0\ufeff"), expected)
+        self.assertNotEqual(compute_blind_index(key, "\u0085Alice"), expected)
+
     def test_typescript_vector_after_rotation(self):
         keys = Keyring(2, {1: b"\x11" * 32, 2: b"\x33" * 32})
         encoded = "enc:v1:qjkz+5mlzPuj9ncKrSFkcg0FgDSKOhjHWfhBMAfsAYIjk5sX9cMEhx9a"
