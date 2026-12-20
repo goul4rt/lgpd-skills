@@ -27,10 +27,12 @@ wait_for() { # nome, comando...
   echo "✗ $name não ficou pronto"; docker logs "$name" | tail -20; exit 1
 }
 wait_for "$PG" docker exec "$PG" psql -U postgres -c "select 1"
-wait_for "$MY" docker exec -e MYSQL_PWD=test "$MY" mysql -uroot ledger -e "select 1"
+wait_for "$MY" docker exec -e MYSQL_PWD=test "$MY" mysql -h127.0.0.1 -uroot ledger -e "select 1"
 
 pg()     { docker exec -i "$PG" psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
-mysql_() { docker exec -i -e MYSQL_PWD=test "$MY" mysql -uroot ledger "$@"; }
+# Por TCP: na inicialização a imagem sobe um servidor temporário só por socket (--skip-networking),
+# que responde ao select 1 e depois desliga.
+mysql_() { docker exec -i -e MYSQL_PWD=test "$MY" mysql -h127.0.0.1 -uroot ledger "$@"; }
 
 expect_ok() { # rótulo, status
   if [ "$2" -eq 0 ]; then echo "✓ $1"; else echo "✗ $1 (deveria passar)"; fail=1; fi
