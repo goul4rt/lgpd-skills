@@ -1,0 +1,40 @@
+# Rascunho da próxima release, montado a partir dos títulos e rótulos dos PRs mergeados.
+# Na release: revise o rascunho, copie para o CHANGELOG.md e publique.
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+categories:
+  - title: "Normativo"
+    labels: [norma]
+  - title: "Corrigido"
+    labels: [bug]
+  - title: "Adicionado"
+    labels: [enhancement]
+  - title: "Documentação"
+    labels: [documentation, template]
+  - title: "Manutenção"
+    labels: [ci, dependencies]
+change-template: "- $TITLE (#$NUMBER, @$AUTHOR)"
+no-changes-template: "- Nenhum PR mergeado desde a última release."
+version-resolver:
+  major:
+    labels: [breaking]
+  minor:
+    labels: [enhancement]
+  default: patch
+autolabeler:
+  - label: bug
+    title: ["/^fix/i"]
+  - label: enhancement
+    title: ["/^feat/i"]
+  - label: documentation
+    title: ["/^docs/i"]
+  - label: ci
+    title: ["/^(ci|chore|test|build|refactor)/i"]
+template: |
+  ## O que mudou
+
+  $CHANGES
+
+  ### Contribuições desta versão
+
+  Obrigado a $CONTRIBUTORS.
