@@ -23,6 +23,7 @@ Revisão do ECA Digital conferida no texto da Lei nº 15.211/2025, no Decreto n�
 ### Adicionado
 - **`lgpd-consent-schema`**: trigger append-only para MySQL/MariaDB (`consent-append-only.mysql.sql`) com `SIGNAL SQLSTATE '45000'` em `UPDATE`/`DELETE`, documentação da limitação de `TRUNCATE` e `REVOKE UPDATE, DELETE, DROP` na role da aplicação.
 - **CI**: job `sql-triggers` (`npm run test:sql`) aplica os triggers append-only em PostgreSQL 16 e MySQL 8 reais e confere que `INSERT` passa e `UPDATE`/`DELETE`/`TRUNCATE` são recusados.
+- **`lgpd-encryption-keys`**: versão Python (`field_encryption.py`, Python 3.10+ com `cryptography`) no mesmo formato do TypeScript (`enc:v<N>:base64(iv + tag + ciphertext)`, AAD e índice cego com o `trim()` do JavaScript). Um serviço em Node e outro em Python leem a mesma coluna; o CI confere os dois sentidos com vetores fixos.
 - **`lgpd-eca-digital-minors`**:
   - Teste cumulativo de acesso provável (Art. 1º, parágrafo único) e tratamento diferenciado do Art. 39, com a dispensa do § 1º.
   - Dever de manter mecanismo próprio além do sinal (Art. 14, parágrafo único; Decreto, Art. 26, § 3º) e responsabilidade solidária da cadeia (Art. 15).

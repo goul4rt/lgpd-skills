@@ -11,6 +11,22 @@ import {
 } from "../skills/lgpd-encryption-keys/assets/field-encryption.ts";
 
 describe("Application-level Field Encryption & Prisma Query Interceptor", () => {
+  it("decrypts a value written by the Python port (assets/field_encryption.py)", () => {
+    // Gerado com encrypt_field("maria@example.com", Keyring(2, {1: 0x11*32, 2: 0x33*32}), "User.email")
+    // e compute_blind_index(0x22*32, " Maria@Example.com "). O teste Python faz o caminho inverso.
+    const keyring: Keyring = {
+      currentVersion: 2,
+      keys: { 1: Buffer.alloc(32, 0x11), 2: Buffer.alloc(32, 0x33) },
+    };
+    const fromPython = "enc:v2:VwFiCh7TRKqeX7rMFANpoA+fsV/kcjYqFMSXFdMpkq8+ZyyecSiOH+m329Zj";
+    assert.equal(decryptField(fromPython, keyring, "User.email"), "maria@example.com");
+    assert.throws(() => decryptField(fromPython, keyring, "User.cpf"));
+    assert.equal(
+      computeBlindIndex(Buffer.alloc(32, 0x22), " Maria@Example.com "),
+      "7b5d5c8997703fed49bf137af60a38b6e886c6b473370b1160b0ac4e9fa0a308",
+    );
+  });
+
   const keyV1 = randomBytes(32);
   const keyV2 = randomBytes(32);
   const blindKey = randomBytes(32);
