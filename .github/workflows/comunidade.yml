@@ -150,7 +150,3 @@ jobs:
     steps:
       - name: Atualiza o rascunho da próxima release com os PRs mergeados
         uses: release-drafter/release-drafter@v8
-        with:
-          disable-autolabeler: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
