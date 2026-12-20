@@ -1,5 +1,6 @@
 # Rascunho da próxima release, montado a partir dos títulos e rótulos dos PRs mergeados.
 # Na release: revise o rascunho, copie para o CHANGELOG.md e publique.
+# Os rótulos vêm do comunidade.yml (título e caminho dos arquivos).
 name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
 categories:
@@ -21,15 +22,6 @@ version-resolver:
   minor:
     labels: [enhancement]
   default: patch
-autolabeler:
-  - label: bug
-    title: ["/^fix/i"]
-  - label: enhancement
-    title: ["/^feat/i"]
-  - label: documentation
-    title: ["/^docs/i"]
-  - label: ci
-    title: ["/^(ci|chore|test|build|refactor)/i"]
 template: |
   ## O que mudou
 
