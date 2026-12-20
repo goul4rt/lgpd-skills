@@ -24,7 +24,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v9
         with:
           script: |
             const issue = context.payload.issue;
@@ -53,13 +53,13 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout do main (o código que roda é sempre o do main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Achar o PR do CI que terminou
         id: pr
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const run = context.payload.workflow_run;
@@ -90,7 +90,7 @@ jobs:
 
       - name: Rótulos, boas-vindas e comentário com as regras
         if: steps.pr.outputs.numero
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           NUMERO: ${{ steps.pr.outputs.numero }}
         with:
@@ -149,7 +149,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Atualiza o rascunho da próxima release com os PRs mergeados
-        uses: release-drafter/release-drafter@v6
+        uses: release-drafter/release-drafter@v8
         with:
           disable-autolabeler: true
         env:
