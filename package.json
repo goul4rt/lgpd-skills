@@ -12,7 +12,7 @@
     "test:sql": "bash scripts/test-sql-triggers.sh"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
+    "@types/node": "^22.20.8",
     "prisma": "^6.6.0",
     "typescript": "^5.8.2"
   },
