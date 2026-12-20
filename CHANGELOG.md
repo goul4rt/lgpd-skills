@@ -5,6 +5,8 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-20
+
 Revisão do ECA Digital conferida no texto da Lei nº 15.211/2025, no Decreto nº 12.880/2026 e no PDF do Guia ANPD v1.0 (out/2026).
 
 ### Corrigido
@@ -127,6 +129,8 @@ Revisão do ECA Digital conferida no texto da Lei nº 15.211/2025, no Decreto n�
 - README bilíngue (PT-BR principal + visão geral em EN)
 - Licença MIT
 
+[Unreleased]: https://github.com/goul4rt/lgpd-skills/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/goul4rt/lgpd-skills/releases/tag/v1.4.0
 [1.3.0]: https://github.com/goul4rt/lgpd-skills/releases/tag/v1.3.0
 [1.2.0]: https://github.com/goul4rt/lgpd-skills/releases/tag/v1.2.0
 [1.1.1]: https://github.com/goul4rt/lgpd-skills/releases/tag/v1.1.1

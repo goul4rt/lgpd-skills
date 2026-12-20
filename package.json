@@ -1,6 +1,6 @@
 {
   "name": "lgpd-skills",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "LGPD Privacy Engineering Toolkit — AI-assisted privacy auditing, implementation and governance for software projects.",
   "type": "module",
   "main": ".opencode/plugins/lgpd-skills.js",
