@@ -115,15 +115,15 @@ jobs:
               ...porCaminho.filter(([re]) => arquivos.some((a) => re.test(a))).map(([, l]) => l),
             ]);
             if (rotulos.size) await github.rest.issues.addLabels({ ...context.repo, issue_number: n, labels: [...rotulos] });
-            if (bot || autor === context.repo.owner) return;
+            if (bot) return;
 
-            // boas-vindas no primeiro PR da pessoa
+            // boas-vindas no primeiro PR da pessoa (não no do dono)
             const MARCA_OI = "<!-- boas-vindas -->";
             const comentarios = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: n });
             const r = await github.rest.search.issuesAndPullRequests({
               q: `repo:${context.repo.owner}/${context.repo.repo} is:pr author:${autor}`,
             });
-            if (r.data.total_count <= 1 && !comentarios.some((c) => c.body?.includes(MARCA_OI))) {
+            if (autor !== context.repo.owner && r.data.total_count <= 1 && !comentarios.some((c) => c.body?.includes(MARCA_OI))) {
               await github.rest.issues.createComment({ ...context.repo, issue_number: n, body: [
                 MARCA_OI,
                 `Obrigado pelo PR, @${autor}! Respondemos em até 3 dias.`,
