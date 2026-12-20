@@ -12,7 +12,14 @@ Abra uma issue usando os labels `bug`, `norma`, `template`, `enhancement` ou `do
 - **Bug em implementação** — schema Prisma inválido, condição de corrida, falha de tipos nos módulos TypeScript
 - **Gap de cobertura** — cenário relevante para projetos modernos de software ainda não coberto
 
-### 2. Pull requests e verificações obrigatórias
+### 2. Pegando uma issue
+
+- Comente na issue dizendo que vai fazer. A reserva vale **7 dias** sem PR aberto; depois disso a issue volta a ficar livre.
+- Antes de começar, confira se não há PR aberto sobre o mesmo assunto (`gh pr list --search "<palavras do título>"`).
+- Correção pequena (bug, citação errada, typo) pode ir direto para o PR, sem issue. Skill nova ou mudança grande de comportamento: abra a issue antes e espere uma resposta.
+- Respondemos PRs em até 3 dias. Se passar disso, pode marcar `@goul4rt` no PR.
+
+### 3. Pull requests e verificações obrigatórias
 
 Antes de abrir um PR, execute localmente toda a suíte de validação:
 
@@ -30,6 +37,16 @@ O comando `npm run check` executa:
 
 Se mexer nos triggers SQL do `lgpd-consent-schema`, rode também `npm run test:sql` (precisa de Docker): ele sobe PostgreSQL 16 e MySQL 8 e confere que `UPDATE`, `DELETE` e `TRUNCATE` são recusados. O CI roda isso em todo PR.
 
+Se mexer nos testes em Python de `skills/lgpd-encryption-keys/assets/`, rode também `python -m unittest test_field_encryption` dentro dessa pasta.
+
+#### Descrição do PR
+
+- **O que muda e por quê**, em poucas linhas. Se fechar uma issue, `Closes #N`; se só resolver parte dela, diga qual parte e não use `Closes`.
+- **Como você testou**: os comandos que rodou. Para bug, um teste que falha no `main` e passa com a correção.
+- **O que não rodou**: escreva "não testado: ..." em vez de deixar de fora.
+- Mudança normativa: o link da fonte oficial para cada citação alterada (o [#15](https://github.com/goul4rt/lgpd-skills/pull/15) é um bom modelo).
+- Uma mudança por PR. Não edite o `CHANGELOG.md`: a entrada é escrita na hora da release, a partir do PR.
+
 #### Padrão de commit (Conventional Commits)
 
 ```text
@@ -44,6 +61,12 @@ test(audit-logging): add concurrent hash-chain serialization test
 - Cite sempre o dispositivo normativo exato e **separe obrigação legal expressa de boa prática/referência de engenharia**
 - Atualize `skills/lgpd-audit/references/normative-reference.md` sempre que incorporar ato normativo novo
 - Todo exemplo de código ou schema deve estar respaldado por arquivo executável/validado pela suíte de testes
+
+## Uso de IA
+
+PR feito com ajuda de IA (Claude Code, Codex, Cursor e afins) é bem-vindo, sem precisar declarar. Valem as mesmas regras de qualquer PR: quem abre entende e responde pelo que mandou, rodou as verificações acima e conferiu cada citação normativa na fonte oficial. Texto jurídico gerado e não conferido é o motivo mais comum para pedirmos ajuste.
+
+O arquivo [`AGENTS.md`](./AGENTS.md) resume estas regras para o agente que você estiver usando.
 
 ## Governança de atualização normativa
 
