@@ -9,6 +9,13 @@ from dataclasses import dataclass, field
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+# Mesma regra de isEncryptedField() no TypeScript: prefixo, versão e base64.
+_ENCRYPTED = re.compile(r"enc:v[0-9]+:[A-Za-z0-9+/=]+")
+
+
+def is_encrypted_field(value: object) -> bool:
+    return isinstance(value, str) and _ENCRYPTED.fullmatch(value) is not None
+
 
 @dataclass(frozen=True)
 class Keyring:
@@ -27,7 +34,7 @@ class Keyring:
 
 def encrypt_field(plaintext: str, keyring: Keyring, aad_context: str = "") -> str:
     keyring.validate()
-    if plaintext.startswith("enc:v"):
+    if is_encrypted_field(plaintext):
         return plaintext
     version = keyring.current_version
     iv = os.urandom(12)

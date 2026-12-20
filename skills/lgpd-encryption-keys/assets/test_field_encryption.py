@@ -2,7 +2,13 @@ import unittest
 
 from cryptography.exceptions import InvalidTag
 
-from field_encryption import Keyring, compute_blind_index, decrypt_field, encrypt_field
+from field_encryption import (
+    Keyring,
+    compute_blind_index,
+    decrypt_field,
+    encrypt_field,
+    is_encrypted_field,
+)
 
 
 class FieldEncryptionTest(unittest.TestCase):
@@ -27,6 +33,13 @@ class FieldEncryptionTest(unittest.TestCase):
         self.assertEqual(decrypt_field(new, keys, "User.cpf"), value)
         with self.assertRaises(InvalidTag):
             decrypt_field(new, keys, "User.email")
+
+    def test_only_skips_values_that_look_encrypted_like_typescript(self):
+        keys = Keyring(1, {1: b"\x11" * 32})
+        self.assertTrue(is_encrypted_field("enc:v1:qjkz+5ml"))
+        for plain in ("enc:v", "enc:v1:", "enc:vX:abc", "enc:v1:não é base64"):
+            self.assertFalse(is_encrypted_field(plain))
+            self.assertEqual(decrypt_field(encrypt_field(plain, keys), keys), plain)
 
     def test_invalid_keys(self):
         for keys in ({}, {1: bytes(16)}, {1: bytes(32), 2: bytes(31)}):

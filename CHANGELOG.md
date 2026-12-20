@@ -18,6 +18,7 @@ Revisão do ECA Digital conferida no texto da Lei nº 15.211/2025, no Decreto n�
 - **`consent-schema.prisma`**: CPF do `Guardian` passa a ser opcional (minimização), entra `guardianUserId` (Art. 24) e `os_age_signal` deixa de contar como prova de responsabilidade legal.
 
 ### Adicionado
+- **`lgpd-encryption-keys`**: versão Python (`field_encryption.py`, Python 3.10+ com `cryptography`) no mesmo formato do TypeScript (`enc:v<N>:base64(iv + tag + ciphertext)`, AAD e índice cego com o `trim()` do JavaScript). Um serviço em Node e outro em Python leem a mesma coluna; o CI confere os dois sentidos com vetores fixos.
 - **`lgpd-eca-digital-minors`**:
   - Teste cumulativo de acesso provável (Art. 1º, parágrafo único) e tratamento diferenciado do Art. 39, com a dispensa do § 1º.
   - Dever de manter mecanismo próprio além do sinal (Art. 14, parágrafo único; Decreto, Art. 26, § 3º) e responsabilidade solidária da cadeia (Art. 15).
