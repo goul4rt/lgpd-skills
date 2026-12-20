@@ -30,3 +30,4 @@ As regras completas estão no [`CONTRIBUTING.md`](./CONTRIBUTING.md). O resumo:
 ## Descrição do PR
 
 O que muda e por quê; os comandos que você rodou; "não testado: ..." para o que não rodou; `Closes #N` só se a issue for resolvida por inteiro.
+
