@@ -34,3 +34,13 @@ jobs:
 
       - name: Run structural, normative & scenario test suites
         run: npm test
+
+  sql-triggers:
+    name: Append-only triggers (PostgreSQL 16 + MySQL 8)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run consent ledger triggers against real databases
+        run: bash scripts/test-sql-triggers.sh
