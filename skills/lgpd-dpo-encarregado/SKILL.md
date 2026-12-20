@@ -14,8 +14,8 @@ Obrigatória para todos os controladores fora do regime de ATPP e também para *
 - **Natureza**: pessoa natural (interna ou externa) **ou** pessoa jurídica (**DPO as a Service** — caso PJ, deve constar o nome empresarial **e** o nome completo da pessoa natural responsável — Res. 18/2024, Art. 9º, § 1º).
 - **Ato formal**: designado por documento escrito, datado e assinado, mantido à disposição da ANPD quando solicitado (Res. 18/2024, Art. 3º).
 - **Substituto**: indicar formalmente substituto para ausências, impedimentos ou vacâncias (Res. 18/2024, Art. 4º).
-- **Prevenção de conflito de interesse** (Res. 18/2024, Art. 2º, II e Arts. 18–21): o Encarregado não deve acumular função que determine autonomamente finalidades e meios de tratamento sem salvaguardas de independência (atenção a CEOs, CTOs, CISOs ou heads de produto/marketing acumulando o papel).
-- **Responsabilidade**: a responsabilidade perante a ANPD pela conformidade do tratamento é do **controlador**, não do Encarregado (Res. 18/2024, Art. 17).
+- **Prevenção de conflito de interesse** (Res. 18/2024, Art. 2º, II e Arts. 18–21): o Encarregado não deve acumular função que envolva decisões estratégicas sobre o tratamento (Art. 19, § 1º, II) sem salvaguardas de independência (atenção a CEOs, CTOs, CISOs ou heads de produto/marketing acumulando o papel).
+- **Responsabilidade**: a responsabilidade perante a ANPD pela conformidade do tratamento é do **agente de tratamento** (Res. 18/2024, Art. 11); o exercício das atribuições não transfere ao Encarregado a responsabilidade pela conformidade do tratamento realizado pelo controlador (Res. 18/2024, Art. 17).
 
 ### Rota B — Dispensa formal para ATPP de baixo risco (Res. CD/ANPD nº 2/2022, Art. 11)
 O Agente de Tratamento de Pequeno Porte que **não** realize tratamento de alto risco:

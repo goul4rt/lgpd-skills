@@ -9,7 +9,7 @@ import {
 describe("DSAR SLAs (Standard vs. ATPP), Erasure Disposition & Minor Age Rules", () => {
   const t0 = new Date("2026-11-09T10:00:00.000Z");
 
-  it("distinguishes Standard Controller SLAs from ATPP SLAs (Res. CD/ANPD nº 2/2022, Art. 14)", () => {
+  it("distinguishes Standard Controller SLAs from ATPP SLAs (Res. CD/ANPD nº 2/2022, Arts. 14, III e 15)", () => {
     const stdSimplified = calculateDsarSla({
       right: "CONFIRMATION_SIMPLIFIED",
       regime: "STANDARD",
@@ -25,7 +25,7 @@ describe("DSAR SLAs (Standard vs. ATPP), Erasure Disposition & Minor Age Rules",
     });
     assert.equal(atppSimplified.immediate, false);
     assert.equal(atppSimplified.maxCalendarDays, 15);
-    assert.match(atppSimplified.normativeBasis, /Art\. 14, I/);
+    assert.match(atppSimplified.normativeBasis, /Res\. CD\/ANPD nº 2\/2022, Art\. 15$/);
 
     const stdComplete = calculateDsarSla({
       right: "ACCESS_COMPLETE",
@@ -40,6 +40,7 @@ describe("DSAR SLAs (Standard vs. ATPP), Erasure Disposition & Minor Age Rules",
       requestedAt: t0,
     });
     assert.equal(atppComplete.maxCalendarDays, 30);
+    assert.match(atppComplete.normativeBasis, /Res\. CD\/ANPD nº 2\/2022, Art\. 14, III$/);
 
     const revoke = calculateDsarSla({
       right: "CONSENT_REVOCATION",
