@@ -28,6 +28,8 @@ O comando `npm run check` executa:
 4. **Validação de schemas Prisma** (`prisma validate`);
 5. **Testes unitários e de concorrência** (`node --test`).
 
+Se mexer nos triggers SQL do `lgpd-consent-schema`, rode também `npm run test:sql` (precisa de Docker): ele sobe PostgreSQL 16 e MySQL 8 e confere que `UPDATE`, `DELETE` e `TRUNCATE` são recusados. O CI roda isso em todo PR.
+
 #### Padrão de commit (Conventional Commits)
 
 ```text

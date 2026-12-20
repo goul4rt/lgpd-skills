@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "validate:prisma": "node scripts/validate-prisma.mjs",
     "test": "node --experimental-strip-types --test \"tests/*.test.ts\"",
-    "check": "npm run typecheck && npm run validate:prisma && npm test"
+    "check": "npm run typecheck && npm run validate:prisma && npm test",
+    "test:sql": "bash scripts/test-sql-triggers.sh"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
