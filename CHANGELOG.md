@@ -136,4 +136,3 @@ Revisão do ECA Digital conferida no texto da Lei nº 15.211/2025, no Decreto n�
 [1.1.1]: https://github.com/goul4rt/lgpd-skills/releases/tag/v1.1.1
 [1.1.0]: https://github.com/goul4rt/lgpd-skills/releases/tag/v1.1.0
 [1.0.0]: https://github.com/goul4rt/lgpd-skills/releases/tag/v1.0.0
-
