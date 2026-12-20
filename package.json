@@ -12,9 +12,9 @@
     "test:sql": "bash scripts/test-sql-triggers.sh"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
-    "prisma": "^6.6.0",
-    "typescript": "^5.8.2"
+    "@types/node": "^26.6.12",
+    "prisma": "^7.10.1",
+    "typescript": "^7.0.2"
   },
   "overrides": {
     "deepmerge-ts": "^8.0.0"
