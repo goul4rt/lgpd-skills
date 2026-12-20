@@ -1,0 +1,25 @@
+python:
+  - changed-files:
+      - any-glob-to-any-file: "**/*.py"
+norma:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "skills/**/SKILL.md"
+          - "skills/lgpd-audit/references/**"
+template:
+  - changed-files:
+      - any-glob-to-any-file: "skills/*/assets/*.md"
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "README*.md"
+          - "CONTRIBUTING.md"
+          - "AGENTS.md"
+          - "SECURITY.md"
+          - "PRIVACY.md"
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "scripts/**"
+          - "tests/**"

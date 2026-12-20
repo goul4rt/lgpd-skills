@@ -1,0 +1,77 @@
+name: Comunidade
+
+# Automação sem agente: boas-vindas na primeira issue/PR, rótulos e rascunho da próxima release.
+# pull_request_target roda com o código do main e NUNCA faz checkout do PR.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  boas-vindas:
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const item = context.payload.issue ?? context.payload.pull_request;
+            const autor = item.user.login;
+            if (item.user.type === "Bot" || autor === context.repo.owner) return;
+            const busca = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${context.repo.owner}/${context.repo.repo} author:${autor}`,
+            });
+            if (busca.data.total_count > 1) return; // só na primeira vez
+            const contrib = `https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/CONTRIBUTING.md`;
+            const corpo = context.payload.pull_request
+              ? [
+                  `Obrigado pelo PR, @${autor}! Respondemos em até 3 dias.`,
+                  "",
+                  "No CI, o job **Regras do CONTRIBUTING** deixa avisos do que costumamos pedir antes do merge: descrição com os comandos que você rodou, link da fonte oficial para citação normativa nova, teste junto com código e o `CHANGELOG.md` sem edição (ele é escrito na release).",
+                  "",
+                  `Deixe marcado **Allow edits by maintainers**: às vezes acrescentamos um commit pequeno em vez de pedir outra volta. Regras completas no [CONTRIBUTING](${contrib}).`,
+                ].join("\n")
+              : [
+                  `Obrigado por abrir a issue, @${autor}! Respondemos em até 3 dias.`,
+                  "",
+                  `Se quiser fazer você mesmo, comente aqui: a reserva vale 7 dias. Como contribuir: [CONTRIBUTING](${contrib}).`,
+                ].join("\n");
+            await github.rest.issues.createComment({ ...context.repo, issue_number: item.number, body: corpo });
+
+  rotulos:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Rótulo pelo caminho dos arquivos (.github/labeler.yml)
+        uses: actions/labeler@v5
+      - name: Rótulo pelo título (autolabeler do .github/release-drafter.yml)
+        uses: release-drafter/release-drafter@v6
+        with:
+          disable-releaser: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  rascunho-release:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Atualiza o rascunho da próxima release com os PRs mergeados
+        uses: release-drafter/release-drafter@v6
+        with:
+          disable-autolabeler: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

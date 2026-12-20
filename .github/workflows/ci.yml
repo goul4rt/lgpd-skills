@@ -38,6 +38,23 @@ jobs:
       - name: Build the Claude directory flavour (wraps code assets in .md)
         run: python3 scripts/build-claude-directory.py "$RUNNER_TEMP/claude-directory"
 
+  pr-rules:
+    name: Regras do CONTRIBUTING (só avisa)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Conferir o PR contra o CONTRIBUTING.md
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/pr-rules.mjs
+
   sql-triggers:
     name: Append-only triggers (PostgreSQL 16 + MySQL 8)
     runs-on: ubuntu-latest
