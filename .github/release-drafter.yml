@@ -1,27 +1,33 @@
-# Rascunho da próxima release, montado a partir dos títulos e rótulos dos PRs mergeados.
+# Rascunho da próxima release, montado a partir dos títulos e rótulos dos PRs mergeados (release-drafter v8).
 # Na release: revise o rascunho, copie para o CHANGELOG.md e publique.
 # Os rótulos vêm do comunidade.yml (título e caminho dos arquivos).
 name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
 categories:
   - title: "Normativo"
-    labels: [norma]
+    when:
+      label: norma
   - title: "Corrigido"
-    labels: [bug]
+    when:
+      label: bug
   - title: "Adicionado"
-    labels: [enhancement]
+    semver-increment: minor
+    when:
+      label: enhancement
   - title: "Documentação"
-    labels: [documentation, template]
+    when:
+      labels: [documentation, template]
   - title: "Manutenção"
-    labels: [ci, dependencies]
-change-template: "- $TITLE (#$NUMBER, @$AUTHOR)"
+    when:
+      labels: [ci, dependencies]
+  - type: version-resolver
+    semver-increment: major
+    when:
+      label: breaking
+  - type: version-resolver
+    semver-increment: patch
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE, @$CHANGE_AUTHOR)"
 no-changes-template: "- Nenhum PR mergeado desde a última release."
-version-resolver:
-  major:
-    labels: [breaking]
-  minor:
-    labels: [enhancement]
-  default: patch
 template: |
   ## O que mudou
 
