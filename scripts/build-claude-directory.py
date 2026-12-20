@@ -2,7 +2,7 @@
 """Build the Anthropic directory flavour of the plugin into OUT_DIR.
 
 The directory only accepts Markdown/text/JSON/YAML/images from non-verified
-publishers, so code assets (.ts, .prisma, .sql, .sh) are wrapped into
+publishers, so code assets (.ts, .prisma, .sql, .sh, .py) are wrapped into
 `<file>.md` fenced blocks and every `assets/<file>` reference is rewritten.
 
 Usage: python3 scripts/build-claude-directory.py OUT_DIR
@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEEP = [".claude-plugin/plugin.json", "skills", "README.md", "LICENSE", "assets/icon.png", "assets/logo.png"]
 ALLOWED = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
-LANG = {".ts": "typescript", ".prisma": "prisma", ".sql": "sql", ".sh": "bash"}
+LANG = {".ts": "typescript", ".prisma": "prisma", ".sql": "sql", ".sh": "bash", ".py": "python"}
 
 
 def build(out: Path):

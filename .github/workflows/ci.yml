@@ -35,6 +35,9 @@ jobs:
       - name: Run structural, normative & scenario test suites
         run: npm test
 
+      - name: Build the Claude directory flavour (wraps code assets in .md)
+        run: python3 scripts/build-claude-directory.py "$RUNNER_TEMP/claude-directory"
+
   sql-triggers:
     name: Append-only triggers (PostgreSQL 16 + MySQL 8)
     runs-on: ubuntu-latest
