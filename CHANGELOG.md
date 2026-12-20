@@ -8,6 +8,9 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 Revisão do ECA Digital conferida no texto da Lei nº 15.211/2025, no Decreto nº 12.880/2026 e no PDF do Guia ANPD v1.0 (out/2026).
 
 ### Corrigido
+- **Citações da Res. CD/ANPD nº 18/2024** (`lgpd-dpo-encarregado`), conferidas no texto publicado: substituto no Art. 4º (era Art. 5º), responsabilidade do agente de tratamento nos Arts. 11 e 17 (era Art. 15, § 2º, que não existe) e conflito de interesse nos Arts. 18–21, com o acúmulo de decisões estratégicas no Art. 19, § 1º, II.
+- **Prazos do ATPP na Res. CD/ANPD nº 2/2022** (`lgpd-privacy-policy`, `lgpd-dsar`, `dsar-sla.ts`): declaração simplificada em até 15 dias pelo Art. 15 (era citado como Art. 14, I) e declaração completa em até 30 dias pelo Art. 14, III (era Art. 14, caput). Teste de regressão impede a volta das citações antigas.
+- **`lgpd-anonymization`**: o espaço de busca de um CPF é de 1 bilhão de combinações válidas (9 dígitos-base; os 2 verificadores são calculados), não ~210 milhões.
 - **`consent-ledger.ts`**: o consentimento parental era exigido para qualquer menor de 18 (`isMinor`), o que rejeitava adolescentes. Agora `subjectAgeBand` (`CHILD` | `ADOLESCENT` | `ADULT`) aplica o Art. 14, § 1º só a crianças (< 12) e exige `guardianId` identificado, conforme o Enunciado CD/ANPD nº 1/2023.
 - **`dsar-sla.ts`**: a faixa `ADOLESCENT_12_TO_15` incluía 16 anos. Foi renomeada para `ADOLESCENT_12_TO_16`, e `ADOLESCENT_16_TO_17` para `ADOLESCENT_17`. A leitura "até 16 anos inclusive" do Art. 24 está documentada.
 - **`lgpd-eca-digital-minors`**:
