@@ -1,66 +1,145 @@
 name: Comunidade
 
-# Automação sem agente: boas-vindas na primeira issue/PR, rótulos e rascunho da próxima release.
-# pull_request_target roda com o código do main e NUNCA faz checkout do PR.
+# Automação sem agente: boas-vindas, rótulos, comentário com as regras do CONTRIBUTING e rascunho da release.
+#
+# Para PRs usa o padrão de duas etapas: o CI roda o PR sem permissão de escrita e, quando termina, este
+# workflow_run roda com o código do main e escreve no PR. O código do PR nunca é executado aqui: o PR só
+# entra como dado (git fetch + git diff, e o texto da descrição pela API).
+# (pull_request_target fica bloqueado por padrão em repositório público.)
 on:
   issues:
     types: [opened]
-  pull_request_target:
-    types: [opened, reopened, synchronize, edited]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   push:
     branches: [main]
 
 permissions: {}
 
 jobs:
-  boas-vindas:
-    if: github.event.action == 'opened'
+  issue:
+    if: github.event_name == 'issues'
     runs-on: ubuntu-latest
     permissions:
       issues: write
-      pull-requests: write
     steps:
       - uses: actions/github-script@v7
         with:
           script: |
-            const item = context.payload.issue ?? context.payload.pull_request;
-            const autor = item.user.login;
-            if (item.user.type === "Bot" || autor === context.repo.owner) return;
-            const busca = await github.rest.search.issuesAndPullRequests({
+            const issue = context.payload.issue;
+            const autor = issue.user.login;
+            if (issue.user.type === "Bot" || autor === context.repo.owner) return;
+            const r = await github.rest.search.issuesAndPullRequests({
               q: `repo:${context.repo.owner}/${context.repo.repo} author:${autor}`,
             });
-            if (busca.data.total_count > 1) return; // só na primeira vez
-            const contrib = `https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/CONTRIBUTING.md`;
-            const corpo = context.payload.pull_request
-              ? [
-                  `Obrigado pelo PR, @${autor}! Respondemos em até 3 dias.`,
-                  "",
-                  "No CI, o job **Regras do CONTRIBUTING** deixa avisos do que costumamos pedir antes do merge: descrição com os comandos que você rodou, link da fonte oficial para citação normativa nova, teste junto com código e o `CHANGELOG.md` sem edição (ele é escrito na release).",
-                  "",
-                  `Deixe marcado **Allow edits by maintainers**: às vezes acrescentamos um commit pequeno em vez de pedir outra volta. Regras completas no [CONTRIBUTING](${contrib}).`,
-                ].join("\n")
-              : [
-                  `Obrigado por abrir a issue, @${autor}! Respondemos em até 3 dias.`,
-                  "",
-                  `Se quiser fazer você mesmo, comente aqui: a reserva vale 7 dias. Como contribuir: [CONTRIBUTING](${contrib}).`,
-                ].join("\n");
-            await github.rest.issues.createComment({ ...context.repo, issue_number: item.number, body: corpo });
+            if (r.data.total_count > 1) return; // só na primeira vez
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: issue.number,
+              body: [
+                `Obrigado por abrir a issue, @${autor}! Respondemos em até 3 dias.`,
+                "",
+                `Se quiser fazer você mesmo, comente aqui: a reserva vale 7 dias. Como contribuir: [CONTRIBUTING](https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/CONTRIBUTING.md).`,
+              ].join("\n"),
+            });
 
-  rotulos:
-    if: github.event_name == 'pull_request_target'
+  pr:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      issues: write
       pull-requests: write
     steps:
-      - name: Rótulo pelo caminho dos arquivos (.github/labeler.yml)
-        uses: actions/labeler@v5
-      - name: Rótulo pelo título (autolabeler do .github/release-drafter.yml)
-        uses: release-drafter/release-drafter@v6
+      - name: Checkout do main (o código que roda é sempre o do main)
+        uses: actions/checkout@v4
         with:
-          disable-releaser: true
+          fetch-depth: 0
+
+      - name: Achar o PR do CI que terminou
+        id: pr
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            let n = run.pull_requests?.[0]?.number; // vem vazio para PR de fork
+            if (!n) {
+              const r = await github.rest.search.issuesAndPullRequests({
+                q: `repo:${context.repo.owner}/${context.repo.repo} is:pr is:open sha:${run.head_sha}`,
+              });
+              n = r.data.items[0]?.number;
+            }
+            if (!n) return core.notice("PR não encontrado para este CI");
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: n });
+            if (pr.head.sha !== run.head_sha) return core.notice("CI de um commit antigo do PR; ignorado");
+            require("fs").writeFileSync(`${process.env.RUNNER_TEMP}/pr-body.txt`, pr.body ?? "");
+            core.setOutput("numero", String(n));
+            core.setOutput("base", pr.base.sha);
+            core.setOutput("head", pr.head.sha);
+
+      - name: Conferir as regras (script do main, diff do PR como dado)
+        if: steps.pr.outputs.numero
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMERO: ${{ steps.pr.outputs.numero }}
+          BASE_SHA: ${{ steps.pr.outputs.base }}
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+        run: |
+          git fetch --no-tags origin "pull/${NUMERO}/head"
+          PR_BODY="$(cat "$RUNNER_TEMP/pr-body.txt")" PR_RULES_OUT="$RUNNER_TEMP/regras.json" node scripts/pr-rules.mjs
+
+      - name: Rótulos, boas-vindas e comentário com as regras
+        if: steps.pr.outputs.numero
+        uses: actions/github-script@v7
+        env:
+          NUMERO: ${{ steps.pr.outputs.numero }}
+        with:
+          script: |
+            const fs = require("fs");
+            const n = Number(process.env.NUMERO);
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: n });
+            const autor = pr.user.login;
+            const bot = pr.user.type === "Bot";
+
+            // rótulos pelo título (conventional commits) e pelo caminho dos arquivos
+            const arquivos = (await github.paginate(github.rest.pulls.listFiles, { ...context.repo, pull_number: n }))
+              .map((f) => f.filename);
+            const porTitulo = [[/^fix/i, "bug"], [/^feat/i, "enhancement"], [/^docs/i, "documentation"],
+                               [/^(ci|chore|test|build|refactor)/i, "ci"]];
+            const porCaminho = [[/\.py$/, "python"], [/^skills\/.+\/SKILL\.md$|^skills\/lgpd-audit\/references\//, "norma"],
+                                [/^skills\/[^/]+\/assets\/[^/]+\.md$/, "template"],
+                                [/^(README.*|CONTRIBUTING|AGENTS|SECURITY|PRIVACY)\.md$/, "documentation"],
+                                [/^(\.github|scripts|tests)\//, "ci"]];
+            const rotulos = new Set([
+              ...porTitulo.filter(([re]) => re.test(pr.title)).map(([, l]) => l),
+              ...porCaminho.filter(([re]) => arquivos.some((a) => re.test(a))).map(([, l]) => l),
+            ]);
+            if (rotulos.size) await github.rest.issues.addLabels({ ...context.repo, issue_number: n, labels: [...rotulos] });
+            if (bot || autor === context.repo.owner) return;
+
+            // boas-vindas no primeiro PR da pessoa
+            const MARCA_OI = "<!-- boas-vindas -->";
+            const comentarios = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: n });
+            const r = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${context.repo.owner}/${context.repo.repo} is:pr author:${autor}`,
+            });
+            if (r.data.total_count <= 1 && !comentarios.some((c) => c.body?.includes(MARCA_OI))) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: n, body: [
+                MARCA_OI,
+                `Obrigado pelo PR, @${autor}! Respondemos em até 3 dias.`,
+                "",
+                `Deixe marcado **Allow edits by maintainers**: às vezes acrescentamos um commit pequeno em vez de pedir outra volta. Regras completas no [CONTRIBUTING](https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/CONTRIBUTING.md).`,
+              ].join("\n") });
+            }
+
+            // um comentário só com a conferência, atualizado a cada CI
+            const MARCA = "<!-- regras-contributing -->";
+            const { avisos, resumo } = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/regras.json`, "utf8"));
+            const meu = comentarios.find((c) => c.user.type === "Bot" && c.body?.includes(MARCA));
+            if (!avisos && !meu) return; // nada a dizer
+            const corpo = `${MARCA}\n${resumo}\n\n<sub>Atualizado a cada execução do CI. Commit ${pr.head.sha.slice(0, 7)}.</sub>`;
+            if (meu) await github.rest.issues.updateComment({ ...context.repo, comment_id: meu.id, body: corpo });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: n, body: corpo });
 
   rascunho-release:
     if: github.event_name == 'push'

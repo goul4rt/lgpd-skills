@@ -5,7 +5,7 @@
 // No CI: PR_BODY, BASE_SHA e HEAD_SHA vêm do evento pull_request.
 // À mão:  PR_BODY="$(gh pr view 15 --json body -q .body)" BASE_SHA=origin/main HEAD_SHA=HEAD node scripts/pr-rules.mjs
 import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, writeFileSync } from "node:fs";
 
 const body = process.env.PR_BODY ?? "";
 const base = process.env.BASE_SHA ?? "origin/main";
@@ -74,4 +74,6 @@ const resumo = avisos.length
      "| Regra | O que falta |", "|---|---|", ...avisos.map(([r, m, a, n]) => `| ${r} | ${m}${a ? ` (\`${a}${n ? `:${n}` : ""}\`)` : ""} |`)].join("\n")
   : "### Conferência das regras do CONTRIBUTING\n\nTudo certo. ✅";
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumo + "\n");
+// Para o comentário no PR (comunidade.yml): o resumo e quantos avisos houve.
+if (process.env.PR_RULES_OUT) writeFileSync(process.env.PR_RULES_OUT, JSON.stringify({ avisos: avisos.length, resumo }));
 console.log(resumo);
