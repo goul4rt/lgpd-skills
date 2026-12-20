@@ -39,6 +39,26 @@ describe("Normative accuracy & orchestration regression suite (Nov/2026 baseline
     assert.match(normativeRef, /arquivamento/i);
   });
 
+  it("cites the right articles of Res. CD/ANPD nº 18/2024 (encarregado) and nº 2/2022 (ATPP deadlines)", () => {
+    for (const { rel, text } of allSkillMds) {
+      assert.ok(
+        !/[Ss]ubstituto[^\n]*Res\. 18\/2024, Art\. 5º/.test(text),
+        `${rel}: o substituto do encarregado está no Art. 4º da Res. 18/2024, não no Art. 5º`,
+      );
+      assert.ok(
+        !/Res\. 18\/2024, Art\. 15, § 2º/.test(text),
+        `${rel}: a Res. 18/2024 não tem Art. 15, § 2º; a responsabilidade está nos Arts. 11 e 17`,
+      );
+      for (const line of text.split("\n")) {
+        if (!/2\/2022, Arts?\. 14, (I(?![IV])|caput)/.test(line)) continue;
+        assert.ok(
+          !/simplificad|completa/i.test(line),
+          `${rel}: na Res. 2/2022 a declaração simplificada do ATPP é o Art. 15 e a completa é o Art. 14, III`,
+        );
+      }
+    }
+  });
+
   it("documents Resolução CD/ANPD nº 32/2026 (EU/EEA adequacy) and checks adequacy before SCCs", () => {
     const intlSkill = readRepoFile("skills/lgpd-international-transfer/SKILL.md");
     assert.ok(
