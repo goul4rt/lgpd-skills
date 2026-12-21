@@ -1,6 +1,6 @@
 ---
 name: lgpd-audit-logging
-description: Design and implement tamper-evident, transactionally serialized audit logging as a recommended engineering control for LGPD accountability (Art. 6, X) and security (Art. 46). Outputs Prisma schema, concurrency-safe hash-chain writer, DB write-protection triggers, and external WORM/SIEM anchoring verification.
+description: Design and implement tamper-evident, transactionally serialized audit logging as a recommended engineering control for LGPD accountability (Art. 6, X) and security (Art. 46). Outputs Prisma schema, concurrency-safe hash-chain writer, DB write-protection triggers, external WORM/SIEM anchoring verification, and a helper that masks CPF, CNPJ, email and phone in application logs.
 ---
 
 # Audit Logging — Trilha de Auditoria Tamper-Evident
@@ -27,6 +27,7 @@ Para que a trilha seja confiável de verdade, combine **quatro camadas**:
 
 - **Schema Prisma**: [`assets/audit-log.prisma`](assets/audit-log.prisma)
 - **Implementação TypeScript serializada + verificador**: [`assets/audit-log.ts`](assets/audit-log.ts)
+- **Mascaramento de CPF, CNPJ, e-mail e telefone em logs**: [`assets/redact-pii.ts`](assets/redact-pii.ts)
 
 ## Uso recomendado em rotas críticas
 
@@ -46,6 +47,49 @@ await logAudit(prisma, {
   req,
 });
 ```
+
+## Mascarar PII em logs de aplicação
+
+O app de exemplo (`examples/app-com-vazamento`) grava `cpf` e `email` em claro no `pino`. Isso fere a **minimização (`Art. 6º, III`)** e as medidas de segurança (`Art. 46`). A LGPD **não exige** `pino` nem um formato específico de máscara: o controle abaixo é engenharia recomendada para não deixar dado pessoal em log operacional.
+
+O `redact` do `pino` cobre caminhos de campo conhecidos. Use `censor` e liste os campos que o código realmente registra:
+
+```ts
+import pino from "pino";
+
+export const logger = pino({
+  redact: {
+    paths: [
+      "req.body.cpf",
+      "req.body.email",
+      "req.body.phone",
+      "req.body.cnpj",
+      "req.body.telefone",
+      "user.cpf",
+      "user.email",
+      "user.phone",
+      "user.cnpj",
+      "cpf",
+      "email",
+      "password",
+      "req.headers.authorization",
+    ],
+    censor: "[redacted]",
+  },
+});
+```
+
+Caminho de campo **não** alcança PII dentro da mensagem (`"login 123.456.789-09"`) nem de um objeto já convertido em string. Nesses casos, passe o texto por `redactPii` de [`assets/redact-pii.ts`](assets/redact-pii.ts):
+
+```ts
+import { redactPii } from "@/lib/privacy/redact-pii";
+
+logger.info(redactPii(`login ok cpf=${user.cpf} email=${user.email}`));
+```
+
+O helper reconhece CPF com e sem pontuação, CNPJ numérico e alfanumérico (IN RFB nº 2.229/2024, Art. 1º, que inclui o parágrafo único do Art. 2º da IN RFB nº 2.119/2022 e o Anexo XV), e-mail e telefone brasileiro com DDD, `+55` ou hífen. Em texto livre, onze dígitos seguidos só são mascarados quando o DV de CPF confere — um número de pedido com 11 dígitos permanece intacto. Telefone só com dígitos, sem `+55`, fica de fora dessa varredura porque colide com pedido e com CPF; nesse caso use `maskPhone` no campo já identificado como telefone.
+
+Fontes: [LGPD, Arts. 6º, III e 46](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm); [IN RFB nº 2.229/2024](https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=141102) (DOU de 16/10/2024, Seção 1, p. 84; [publicação no DOU](https://www.in.gov.br/en/web/dou/-/instrucao-normativa-rfb-n-2.229-de-15-de-outubro-de-2024-590495955); Anexo XV retificado no DOU de 25/10/2024).
 
 ## Eventos prioritários para registrar (sem PII em claro)
 
@@ -71,4 +115,5 @@ await logAudit(prisma, {
 - `logAudit()` serializado com `pg_advisory_xact_lock` e sanitização de IP
 - Trigger append-only + revogação de `UPDATE/DELETE` configurados
 - Verificação periódica `verifyAuditChain()` + âncora externa configuradas
+- Logs de aplicação sem CPF/CNPJ/e-mail/telefone em claro (`redact` do pino + `redactPii`)
 ```
