@@ -59,25 +59,11 @@ await logAudit(prisma, {
 
 ## Proteção de banco + Ancoragem externa
 
-Comentário em código não garante imutabilidade. Inclua na migration do Prisma o trigger adequado ao dialeto e revogue permissões destrutivas da role de aplicação.
+Comentário em código não garante imutabilidade. Inclua na migration do Prisma o **arquivo completo** do dialeto e revogue permissões destrutivas da role de aplicação. Não copie só o `CREATE TRIGGER`: no PostgreSQL a função e o trigger de `TRUNCATE` ficam de fora; no MySQL o trigger de `DELETE` fica de fora.
 
-**PostgreSQL** ([`assets/audit-log-append-only.sql`](assets/audit-log-append-only.sql)):
+**PostgreSQL:** aplique [`assets/audit-log-append-only.sql`](assets/audit-log-append-only.sql) por inteiro. O arquivo cria `prevent_audit_log_entry_mutation()` e os triggers de `UPDATE`/`DELETE` e de `TRUNCATE` em `"AuditLogEntry"`.
 
-```sql
-CREATE TRIGGER trg_audit_log_entry_no_update_delete
-BEFORE UPDATE OR DELETE ON "AuditLogEntry"
-FOR EACH ROW EXECUTE FUNCTION prevent_audit_log_entry_mutation();
-```
-
-**MySQL / MariaDB** ([`assets/audit-log-append-only.mysql.sql`](assets/audit-log-append-only.mysql.sql)):
-
-```sql
-CREATE TRIGGER trg_audit_log_entry_no_update
-BEFORE UPDATE ON `AuditLogEntry`
-FOR EACH ROW
-SIGNAL SQLSTATE '45000'
-  SET MESSAGE_TEXT = 'Append-only violation: UPDATE is prohibited on table AuditLogEntry';
-```
+**MySQL / MariaDB:** aplique [`assets/audit-log-append-only.mysql.sql`](assets/audit-log-append-only.mysql.sql) por inteiro. O arquivo cria os triggers `BEFORE UPDATE` e `BEFORE DELETE` em `` `AuditLogEntry` ``. MySQL não dispara trigger em `TRUNCATE`; o próprio asset documenta essa limitação e o `REVOKE DROP` em todos os escopos.
 
 Agende job diário que:
 - Executa `verifyAuditChain(entries, lastExternalAnchor)`;
