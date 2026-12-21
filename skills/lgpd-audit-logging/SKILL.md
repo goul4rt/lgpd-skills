@@ -26,6 +26,8 @@ Para que a trilha seja confiável de verdade, combine **quatro camadas**:
 ## Artefatos de referência prontos e testados
 
 - **Schema Prisma**: [`assets/audit-log.prisma`](assets/audit-log.prisma)
+- **Trigger PostgreSQL append-only real**: [`assets/audit-log-append-only.sql`](assets/audit-log-append-only.sql) — bloqueia `UPDATE`, `DELETE` e `TRUNCATE` diretamente no banco (além de `REVOKE UPDATE, DELETE, TRUNCATE` na role da aplicação).
+- **Trigger MySQL/MariaDB append-only**: [`assets/audit-log-append-only.mysql.sql`](assets/audit-log-append-only.mysql.sql) — bloqueia `UPDATE` e `DELETE` via `SIGNAL SQLSTATE '45000'`; MySQL não tem trigger de `TRUNCATE` — remova `DROP` efetivo da role em todos os escopos (global, database e tabela) e `UPDATE`/`DELETE` na tabela, preservando `SELECT`/`INSERT`.
 - **Implementação TypeScript serializada + verificador**: [`assets/audit-log.ts`](assets/audit-log.ts)
 
 ## Uso recomendado em rotas críticas
@@ -57,11 +59,30 @@ await logAudit(prisma, {
 
 ## Proteção de banco + Ancoragem externa
 
-1. Aplique na tabela `"AuditLogEntry"` a mesma trigger de bloqueio de `UPDATE`, `DELETE` e `TRUNCATE` (ver `lgpd-consent-schema/assets/consent-append-only.sql`) e revogue permissões destrutivas da role de aplicação.
-2. Agende job diário que:
-   - Executa `verifyAuditChain(entries, lastExternalAnchor)`;
-   - Grava o novo `(seq, selfHash)` em bucket S3 Object Lock (WORM) ou SIEM segregado;
-   - Dispara alerta imediato para Segurança e Encarregado em caso de divergência.
+Comentário em código não garante imutabilidade. Inclua na migration do Prisma o trigger adequado ao dialeto e revogue permissões destrutivas da role de aplicação.
+
+**PostgreSQL** ([`assets/audit-log-append-only.sql`](assets/audit-log-append-only.sql)):
+
+```sql
+CREATE TRIGGER trg_audit_log_entry_no_update_delete
+BEFORE UPDATE OR DELETE ON "AuditLogEntry"
+FOR EACH ROW EXECUTE FUNCTION prevent_audit_log_entry_mutation();
+```
+
+**MySQL / MariaDB** ([`assets/audit-log-append-only.mysql.sql`](assets/audit-log-append-only.mysql.sql)):
+
+```sql
+CREATE TRIGGER trg_audit_log_entry_no_update
+BEFORE UPDATE ON `AuditLogEntry`
+FOR EACH ROW
+SIGNAL SQLSTATE '45000'
+  SET MESSAGE_TEXT = 'Append-only violation: UPDATE is prohibited on table AuditLogEntry';
+```
+
+Agende job diário que:
+- Executa `verifyAuditChain(entries, lastExternalAnchor)`;
+- Grava o novo `(seq, selfHash)` em bucket S3 Object Lock (WORM) ou SIEM segregado;
+- Dispara alerta imediato para Segurança e Encarregado em caso de divergência.
 
 ## Status update
 
