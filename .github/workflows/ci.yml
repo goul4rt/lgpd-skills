@@ -65,7 +65,7 @@ jobs:
       - name: Run consent ledger triggers against real databases
         run: bash scripts/test-sql-triggers.sh
 
-  python-field-encryption:
+  python-assets:
     name: Python field encryption (compat. com o TypeScript)
     runs-on: ubuntu-latest
     steps:
@@ -83,3 +83,10 @@ jobs:
       - name: Run unittest
         working-directory: skills/lgpd-encryption-keys/assets
         run: python -m unittest -v test_field_encryption
+
+      - name: Run DSAR SLA unittest
+        working-directory: skills/lgpd-dsar/assets
+        run: python -m unittest -v test_dsar_sla
+
+
+
