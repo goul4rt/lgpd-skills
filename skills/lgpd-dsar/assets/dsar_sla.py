@@ -12,7 +12,7 @@ mesmas citações normativas:
 """
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 
 
@@ -61,6 +61,17 @@ def _coerce_regime(regime: ControllerRegime | str) -> ControllerRegime:
         raise ValueError(f"Regime de controlador desconhecido: {regime!r}") from None
 
 
+def _add_calendar_days(moment: datetime, days: int) -> datetime:
+    """Soma dias como o TypeScript (``getTime() + dias * MS_PER_DAY``).
+
+    Aritmética absoluta em UTC para o prazo não deslocar em transições
+    de horário de verão; datetimes naive somam direto.
+    """
+    if moment.tzinfo is None:
+        return moment + timedelta(days=days)
+    return (moment.astimezone(timezone.utc) + timedelta(days=days)).astimezone(moment.tzinfo)
+
+
 def calculate_dsar_sla(
     right: DsarRightType | str,
     regime: ControllerRegime | str,
@@ -81,7 +92,7 @@ def calculate_dsar_sla(
             return DsarSlaResult(
                 immediate=False,
                 max_calendar_days=15,
-                deadline_at=requested_at + timedelta(days=15),
+                deadline_at=_add_calendar_days(requested_at, 15),
                 normative_basis="LGPD Art. 19, I c/c Res. CD/ANPD nº 2/2022, Art. 15",
             )
         return DsarSlaResult(
@@ -116,6 +127,6 @@ def calculate_dsar_sla(
     return DsarSlaResult(
         immediate=False,
         max_calendar_days=max_calendar_days,
-        deadline_at=requested_at + timedelta(days=max_calendar_days),
+        deadline_at=_add_calendar_days(requested_at, max_calendar_days),
         normative_basis=normative_basis,
     )

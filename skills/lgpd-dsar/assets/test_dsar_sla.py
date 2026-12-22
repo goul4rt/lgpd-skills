@@ -1,5 +1,6 @@
 import unittest
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from dsar_sla import (
     ControllerRegime,
@@ -129,6 +130,20 @@ class DsarSlaTest(unittest.TestCase):
                 "2026-11-09T10:00:00Z",
             )
 
+
+
+    def test_prazo_nao_desloca_no_horario_de_verao(self):
+        # 2018-11-03 12:00 em São Paulo (UTC-3); o horário de verão
+        # começou em 2018-11-04. O TS soma ms absolutos, então o
+        # deadline cai às 13:00 locais (UTC-2), não às 12:00.
+        sp = ZoneInfo("America/Sao_Paulo")
+        requested = datetime(2018, 11, 3, 12, 0, tzinfo=sp)
+        result = calculate_dsar_sla("ACCESS_COMPLETE", "STANDARD", requested)
+        self.assertEqual(
+            result.deadline_at.astimezone(timezone.utc),
+            datetime(2018, 11, 18, 15, 0, tzinfo=timezone.utc),
+        )
+        self.assertEqual(result.deadline_at.hour, 13)
 
 if __name__ == "__main__":
     unittest.main()
