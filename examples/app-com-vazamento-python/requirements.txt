@@ -1,0 +1,4 @@
+bcrypt>=4
+fastapi>=0.115
+sqlalchemy>=2
+uvicorn>=0.30
