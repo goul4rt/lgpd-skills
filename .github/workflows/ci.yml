@@ -62,7 +62,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Run consent ledger triggers against real databases
+      - name: Run append-only triggers against real databases
         run: bash scripts/test-sql-triggers.sh
 
   python-field-encryption:

@@ -7,7 +7,7 @@ As regras completas estão no [`CONTRIBUTING.md`](./CONTRIBUTING.md). O resumo:
 ## Antes de abrir o PR
 
 1. `npm ci && npm run check` passa (estrutura das skills, regressão normativa, tipos, schemas Prisma e testes).
-2. Mexeu em `skills/lgpd-consent-schema/assets/*.sql`: `npm run test:sql` (Docker) passa.
+2. Mexeu em `skills/lgpd-consent-schema/assets/*.sql` ou em `skills/lgpd-audit-logging/assets/*.sql`: `npm run test:sql` (Docker) passa.
 3. Mexeu em Python em `skills/*/assets/`: o `unittest` daquela pasta passa.
 4. Mexeu em `skills/` ou acrescentou um asset com extensão nova: `python3 scripts/build-claude-directory.py /tmp/out` termina com `ok`.
 5. Para bug: há um teste que falha no `main` e passa com a correção. Confira isso de verdade (`git stash` da correção e rode o teste).

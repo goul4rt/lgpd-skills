@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Executa os triggers append-only do ledger de consentimento contra bancos reais
-# (PostgreSQL 16 e MySQL 8, em containers) e confere que INSERT passa e que
-# UPDATE, DELETE e (no PostgreSQL) TRUNCATE são recusados.
+# Executa os triggers append-only do ledger de consentimento e da trilha de
+# auditoria contra bancos reais (PostgreSQL 16 e MySQL 8, em containers) e
+# confere que INSERT passa e que UPDATE, DELETE e (no PostgreSQL) TRUNCATE
+# são recusados.
 #
 # Uso: scripts/test-sql-triggers.sh   (precisa de Docker)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ASSETS="$ROOT/skills/lgpd-consent-schema/assets"
+CONSENT_ASSETS="$ROOT/skills/lgpd-consent-schema/assets"
+AUDIT_ASSETS="$ROOT/skills/lgpd-audit-logging/assets"
 PG="lgpd-skills-pg-$$"
 MY="lgpd-skills-mysql-$$"
 fail=0
@@ -45,26 +47,37 @@ expect_refused() { # rótulo, status, saída
   fi
 }
 
+assert_pg_append_only() { # tabela, arquivo sql
+  local table=$1 sql=$2
+  pg -c "CREATE TABLE \"$table\" (id serial PRIMARY KEY, purpose text NOT NULL)"
+  pg < "$sql"
+  pg < "$sql" # idempotente
+  set +e
+  pg -c "INSERT INTO \"$table\" (purpose) VALUES ('marketing')"; expect_ok "INSERT $table" $?
+  out=$(pg -c "UPDATE \"$table\" SET purpose = 'x'" 2>&1); expect_refused "UPDATE $table" $? "$out"
+  out=$(pg -c "DELETE FROM \"$table\"" 2>&1);             expect_refused "DELETE $table" $? "$out"
+  out=$(pg -c "TRUNCATE \"$table\"" 2>&1);                expect_refused "TRUNCATE $table" $? "$out"
+  set -e
+}
+
+assert_mysql_append_only() { # tabela, arquivo sql
+  local table=$1 sql=$2
+  mysql_ -e "CREATE TABLE \`$table\` (id INT AUTO_INCREMENT PRIMARY KEY, purpose VARCHAR(64) NOT NULL)"
+  mysql_ < "$sql"
+  mysql_ < "$sql" # idempotente
+  set +e
+  mysql_ -e "INSERT INTO \`$table\` (purpose) VALUES ('marketing')"; expect_ok "INSERT $table" $?
+  out=$(mysql_ -e "UPDATE \`$table\` SET purpose = 'x'" 2>&1); expect_refused "UPDATE $table" $? "$out"
+  out=$(mysql_ -e "DELETE FROM \`$table\`" 2>&1);              expect_refused "DELETE $table" $? "$out"
+  set -e
+}
+
 echo "— PostgreSQL 16"
-pg -c 'CREATE TABLE "ConsentEvent" (id serial PRIMARY KEY, purpose text NOT NULL)'
-pg < "$ASSETS/consent-append-only.sql"
-pg < "$ASSETS/consent-append-only.sql" # idempotente
-set +e
-pg -c "INSERT INTO \"ConsentEvent\" (purpose) VALUES ('marketing')"; expect_ok "INSERT" $?
-out=$(pg -c "UPDATE \"ConsentEvent\" SET purpose = 'x'" 2>&1); expect_refused "UPDATE" $? "$out"
-out=$(pg -c 'DELETE FROM "ConsentEvent"' 2>&1);             expect_refused "DELETE" $? "$out"
-out=$(pg -c 'TRUNCATE "ConsentEvent"' 2>&1);                expect_refused "TRUNCATE" $? "$out"
-set -e
+assert_pg_append_only "ConsentEvent" "$CONSENT_ASSETS/consent-append-only.sql"
+assert_pg_append_only "AuditLogEntry" "$AUDIT_ASSETS/audit-log-append-only.sql"
 
 echo "— MySQL 8"
-mysql_ -e 'CREATE TABLE `ConsentEvent` (id INT AUTO_INCREMENT PRIMARY KEY, purpose VARCHAR(64) NOT NULL)'
-mysql_ < "$ASSETS/consent-append-only.mysql.sql"
-mysql_ < "$ASSETS/consent-append-only.mysql.sql" # idempotente
-set +e
-mysql_ -e "INSERT INTO \`ConsentEvent\` (purpose) VALUES ('marketing')"; expect_ok "INSERT" $?
-out=$(mysql_ -e "UPDATE \`ConsentEvent\` SET purpose = 'x'" 2>&1); expect_refused "UPDATE" $? "$out"
-out=$(mysql_ -e 'DELETE FROM `ConsentEvent`' 2>&1);              expect_refused "DELETE" $? "$out"
-set -e
+assert_mysql_append_only "ConsentEvent" "$CONSENT_ASSETS/consent-append-only.mysql.sql"
+assert_mysql_append_only "AuditLogEntry" "$AUDIT_ASSETS/audit-log-append-only.mysql.sql"
 
 exit $fail
-
