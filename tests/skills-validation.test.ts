@@ -194,11 +194,10 @@ describe("Skills structure, frontmatters, links, and 5-agent manifests", () => {
     assert.deepEqual(cfg.skills?.paths, [SKILLS_DIR]);
   });
 
-  it("keeps the intentionally leaky example app in examples/ and out of the plugin package", () => {
-    const exampleDir = path.join(ROOT, "examples/app-com-vazamento");
-    const readExample = (relPath: string): string => {
-      const fullPath = path.join(exampleDir, relPath);
-      assert.ok(existsSync(fullPath), `Missing examples/app-com-vazamento/${relPath}`);
+  it("keeps the intentionally leaky example apps in examples/ and out of the plugin package", () => {
+    const readExample = (relPath: string, app = "app-com-vazamento"): string => {
+      const fullPath = path.join(ROOT, "examples", app, relPath);
+      assert.ok(existsSync(fullPath), `Missing examples/${app}/${relPath}`);
       return readFileSync(fullPath, "utf8");
     };
 
@@ -208,6 +207,12 @@ describe("Skills structure, frontmatters, links, and 5-agent manifests", () => {
     assert.match(readExample("src/auth/login.ts"), /logger\.info\([^)]*\bcpf\b[^)]*\bemail\b/);
     assert.match(readExample("src/lib/analytics.ts"), /analytics\.\w+\([^)]*\bcpf\b/);
     assert.match(readExample("README.md"), /\/lgpd-audit/);
+
+    const python = "app-com-vazamento-python";
+    assert.match(readExample("app/models.py", python), /class User\(Base\):[^]*\bcpf:[^]*\bbirth_date:/);
+    assert.match(readExample("app/main.py", python), /logger\.info\([^)]*\bcpf\b[^)]*\bemail\b/);
+    assert.match(readExample("app/analytics.py", python), /analytics\.identify\([^)]*\bcpf\b/);
+    assert.match(readExample("README.md", python), /\/lgpd-audit/);
 
     const buildScript = readFileSync(path.join(ROOT, "scripts/build-claude-directory.py"), "utf8");
     const keepLine = buildScript.match(/^KEEP = \[.*\]$/m);
