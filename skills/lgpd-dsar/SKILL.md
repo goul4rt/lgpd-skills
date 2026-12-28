@@ -61,6 +61,7 @@ Registre em `AuditLogEntry` (`lgpd-audit-logging`) apenas metadados sem PII desn
 
 - Cálculo de SLA e disposição de retenção: [`assets/dsar-sla.ts`](assets/dsar-sla.ts)
 - Rotas Next.js + Better Auth + React Native: [`assets/endpoints.md`](assets/endpoints.md)
+- Versão Python do cálculo de SLA: [`assets/dsar_sla.py`](assets/dsar_sla.py)
 
 ## Status update
 
