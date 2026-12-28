@@ -6,15 +6,30 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const PRISMA_HEADER = `datasource db {
-  provider = "postgresql"
-  url      = "postgresql://postgres:postgres@localhost:5432/lgpd_test"
+const prismaHeader = (provider, url) => `datasource db {
+  provider = "${provider}"
+  url      = "${url}"
 }
 
 generator client {
   provider = "prisma-client-js"
 }
 `;
+
+// `adapt` aplica as trocas que os SKILL.md documentam para cada banco. Os assets não são alterados.
+const PROVIDERS = [
+  {
+    name: "postgresql",
+    header: prismaHeader("postgresql", "postgresql://postgres:postgres@localhost:5432/lgpd_test"),
+    adapt: (body) => body,
+  },
+  {
+    name: "mysql",
+    header: prismaHeader("mysql", "mysql://root:root@localhost:3306/lgpd_test"),
+    adapt: (body) =>
+      body.replaceAll("@db.Inet", "@db.VarChar(45)").replace(/^(\s*userAgent\s+String\?)/gm, "$1 @db.Text"),
+  },
+];
 
 const SCHEMA_ASSETS = [
   "skills/lgpd-consent-schema/assets/consent-schema.prisma",
@@ -32,32 +47,29 @@ try {
     process.platform === "win32" ? "prisma.cmd" : "prisma",
   );
 
-  const combinedParts = [PRISMA_HEADER];
-
-  for (const relPath of SCHEMA_ASSETS) {
-    const absPath = path.join(ROOT, relPath);
-    const body = readFileSync(absPath, "utf8");
-    combinedParts.push(`// --- Source: ${relPath} ---\n${body}`);
-
-    const singleSchemaPath = path.join(tempDir, path.basename(relPath));
-    writeFileSync(singleSchemaPath, `${PRISMA_HEADER}\n${body}`, "utf8");
-
-    execFileSync(prismaBin, ["validate", "--schema", singleSchemaPath], {
+  const validate = (fileName, content) => {
+    const schemaPath = path.join(tempDir, fileName);
+    writeFileSync(schemaPath, content, "utf8");
+    execFileSync(prismaBin, ["validate", "--schema", schemaPath], {
       cwd: ROOT,
       stdio: "pipe",
       env: { ...process.env, PRISMA_HIDE_UPDATE_MESSAGE: "1" },
     });
-    console.log(`✓ Prisma schema valid: ${relPath}`);
-  }
+  };
 
-  const unifiedSchemaPath = path.join(tempDir, "unified.prisma");
-  writeFileSync(unifiedSchemaPath, combinedParts.join("\n\n"), "utf8");
-  execFileSync(prismaBin, ["validate", "--schema", unifiedSchemaPath], {
-    cwd: ROOT,
-    stdio: "pipe",
-    env: { ...process.env, PRISMA_HIDE_UPDATE_MESSAGE: "1" },
-  });
-  console.log("✓ Unified Prisma schema valid (zero model/enum collisions)");
+  for (const { name, header, adapt } of PROVIDERS) {
+    const combinedParts = [header];
+
+    for (const relPath of SCHEMA_ASSETS) {
+      const body = adapt(readFileSync(path.join(ROOT, relPath), "utf8"));
+      combinedParts.push(`// --- Source: ${relPath} ---\n${body}`);
+      validate(`${name}-${path.basename(relPath)}`, `${header}\n${body}`);
+      console.log(`✓ Prisma schema valid (${name}): ${relPath}`);
+    }
+
+    validate(`${name}-unified.prisma`, combinedParts.join("\n\n"));
+    console.log(`✓ Unified Prisma schema valid (${name}, zero model/enum collisions)`);
+  }
 
   // Also test extract-prisma-annotations.sh against an annotated schema
   const annotatedFixturePath = path.join(tempDir, "annotated.prisma");
