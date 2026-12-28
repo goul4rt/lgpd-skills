@@ -182,4 +182,36 @@ describe("Application-level Field Encryption & Prisma Query Interceptor", () => 
     assert.equal(foundAll.length, 5);
     assert.ok(foundAll.every((r) => !isEncryptedField(r.cpfCiphertext)));
   });
+
+  it("encrypts updateManyAndReturn writes, refreshes the blind index and decrypts the returned rows", async () => {
+    const keyring: Keyring = { currentVersion: 1, keys: { 1: randomBytes(32) } };
+    const blindKey = randomBytes(32);
+    // Prisma executa sem interceptar toda operação que não tenha handler: o CPF iria em claro para o banco.
+    const handlers = createPrismaModelEncryptionHandlers({
+      keyring,
+      blindKey,
+      fields: [
+        {
+          field: "cpfCiphertext",
+          aadContext: "Guardian.cpfCiphertext",
+          blindIndexField: "cpfBlindIndex",
+          normalizeForBlindIndex: (cpf) => cpf.replace(/\D/g, ""),
+        },
+      ],
+    });
+    assert.equal(typeof handlers.updateManyAndReturn, "function");
+
+    let stored: Record<string, unknown> = {};
+    const returned = (await handlers.updateManyAndReturn({
+      args: { where: { id: "g1" }, data: { cpfCiphertext: "999.888.777-66" } },
+      query: async (nextArgs) => {
+        stored = { id: "g1", ...(nextArgs.data as Record<string, unknown>) };
+        return [stored];
+      },
+    })) as Array<Record<string, unknown>>;
+
+    assert.ok(isEncryptedField(stored.cpfCiphertext), "Stored DB value must be encrypted");
+    assert.equal(stored.cpfBlindIndex, computeBlindIndex(blindKey, "99988877766"));
+    assert.equal(returned[0]?.cpfCiphertext, "999.888.777-66");
+  });
 });

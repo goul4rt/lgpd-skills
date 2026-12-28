@@ -34,7 +34,7 @@ Para atributos de alta criticidade (dados sensíveis do Art. 11, tokens de integ
 Veja [`assets/field-encryption.ts`](assets/field-encryption.ts), que implementa:
 - `encryptField` / `decryptField` com `Keyring` versionado e AAD;
 - `computeBlindIndex` com HMAC-SHA256;
-- `createPrismaModelEncryptionHandlers` cobrindo os caminhos de escrita (`create`, `createMany`, `createManyAndReturn`, `update`, `updateMany`, `upsert`) e leitura (`findUnique`, `findUniqueOrThrow`, `findFirst`, `findFirstOrThrow`, `findMany`).
+- `createPrismaModelEncryptionHandlers` cobrindo os caminhos de escrita (`create`, `createMany`, `createManyAndReturn`, `update`, `updateMany`, `updateManyAndReturn`, `upsert`) e leitura (`findUnique`, `findUniqueOrThrow`, `findFirst`, `findFirstOrThrow`, `findMany`).
 
 ```ts
 import { PrismaClient } from "@prisma/client";
