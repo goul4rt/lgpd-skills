@@ -1,0 +1,26 @@
+{
+  "cases": [
+    { "right": "CONFIRMATION_SIMPLIFIED", "regime": "STANDARD", "immediate": true, "maxCalendarDays": 0, "normativeBasis": "LGPD Art. 19, I" },
+    { "right": "CONFIRMATION_SIMPLIFIED", "regime": "ATPP", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, I c/c Res. CD/ANPD n\u00ba 2/2022, Art. 15" },
+    { "right": "ACCESS_SIMPLIFIED", "regime": "STANDARD", "immediate": true, "maxCalendarDays": 0, "normativeBasis": "LGPD Art. 19, I" },
+    { "right": "ACCESS_SIMPLIFIED", "regime": "ATPP", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, I c/c Res. CD/ANPD n\u00ba 2/2022, Art. 15" },
+    { "right": "ACCESS_COMPLETE", "regime": "STANDARD", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, II" },
+    { "right": "ACCESS_COMPLETE", "regime": "ATPP", "immediate": false, "maxCalendarDays": 30, "normativeBasis": "LGPD Art. 19, II c/c Res. CD/ANPD n\u00ba 2/2022, Art. 14, III" },
+    { "right": "CORRECTION", "regime": "STANDARD", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, II" },
+    { "right": "CORRECTION", "regime": "ATPP", "immediate": false, "maxCalendarDays": 30, "normativeBasis": "LGPD Art. 18 c/c Res. CD/ANPD n\u00ba 2/2022, Art. 14, I" },
+    { "right": "ANONYMIZATION_BLOCKING_EXCESSIVE", "regime": "STANDARD", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, II" },
+    { "right": "ANONYMIZATION_BLOCKING_EXCESSIVE", "regime": "ATPP", "immediate": false, "maxCalendarDays": 30, "normativeBasis": "LGPD Art. 18 c/c Res. CD/ANPD n\u00ba 2/2022, Art. 14, I" },
+    { "right": "PORTABILITY", "regime": "STANDARD", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, II" },
+    { "right": "PORTABILITY", "regime": "ATPP", "immediate": false, "maxCalendarDays": 30, "normativeBasis": "LGPD Art. 18 c/c Res. CD/ANPD n\u00ba 2/2022, Art. 14, I" },
+    { "right": "ERASURE_CONSENT", "regime": "STANDARD", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, II" },
+    { "right": "ERASURE_CONSENT", "regime": "ATPP", "immediate": false, "maxCalendarDays": 30, "normativeBasis": "LGPD Art. 18 c/c Res. CD/ANPD n\u00ba 2/2022, Art. 14, I" },
+    { "right": "SHARING_INFO", "regime": "STANDARD", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, II" },
+    { "right": "SHARING_INFO", "regime": "ATPP", "immediate": false, "maxCalendarDays": 30, "normativeBasis": "LGPD Art. 18 c/c Res. CD/ANPD n\u00ba 2/2022, Art. 14, I" },
+    { "right": "NON_CONSENT_INFO", "regime": "STANDARD", "immediate": true, "maxCalendarDays": 0, "normativeBasis": "LGPD Art. 18, VIII" },
+    { "right": "NON_CONSENT_INFO", "regime": "ATPP", "immediate": true, "maxCalendarDays": 0, "normativeBasis": "LGPD Art. 18, VIII" },
+    { "right": "CONSENT_REVOCATION", "regime": "STANDARD", "immediate": true, "maxCalendarDays": 0, "normativeBasis": "LGPD Art. 8\u00ba, \u00a7 5\u00ba e Art. 18, IX" },
+    { "right": "CONSENT_REVOCATION", "regime": "ATPP", "immediate": true, "maxCalendarDays": 0, "normativeBasis": "LGPD Art. 8\u00ba, \u00a7 5\u00ba e Art. 18, IX" },
+    { "right": "AUTOMATED_DECISION_REVIEW", "regime": "STANDARD", "immediate": false, "maxCalendarDays": 15, "normativeBasis": "LGPD Art. 19, II" },
+    { "right": "AUTOMATED_DECISION_REVIEW", "regime": "ATPP", "immediate": false, "maxCalendarDays": 30, "normativeBasis": "LGPD Art. 18 c/c Res. CD/ANPD n\u00ba 2/2022, Art. 14, I" }
+  ]
+}

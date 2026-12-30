@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   calculateDsarSla,
@@ -124,4 +125,36 @@ describe("DSAR SLAs (Standard vs. ATPP), Erasure Disposition & Minor Age Rules",
     assert.equal(adult.band, "ADULT_18_PLUS");
     assert.equal(adult.adProfilingProhibited, false);
   });
+});
+
+describe("DSAR SLA parity table (shared with the Python port)", () => {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL("../skills/lgpd-dsar/assets/dsar-sla-parity.json", import.meta.url),
+      "utf8",
+    ),
+  ) as {
+    cases: Array<{
+      right: DsarRightType;
+      regime: ControllerRegime;
+      immediate: boolean;
+      maxCalendarDays: number;
+      normativeBasis: string;
+    }>;
+  };
+  const t0 = new Date("2026-11-09T10:00:00.000Z");
+
+  it("covers every right in both regimes", () => {
+    assert.equal(fixture.cases.length, 22);
+  });
+
+  for (const c of fixture.cases) {
+    it(`${c.right} / ${c.regime}`, () => {
+      const r = calculateDsarSla({ right: c.right, regime: c.regime, requestedAt: t0 });
+      assert.equal(r.immediate, c.immediate);
+      assert.equal(r.maxCalendarDays, c.maxCalendarDays);
+      assert.equal(r.normativeBasis, c.normativeBasis);
+      assert.equal(r.deadlineAt.getTime(), t0.getTime() + c.maxCalendarDays * 86400000);
+    });
+  }
 });
