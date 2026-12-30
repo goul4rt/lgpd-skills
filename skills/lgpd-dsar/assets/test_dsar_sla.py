@@ -1,5 +1,7 @@
+import json
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from dsar_sla import (
@@ -144,6 +146,25 @@ class DsarSlaTest(unittest.TestCase):
             datetime(2018, 11, 18, 15, 0, tzinfo=timezone.utc),
         )
         self.assertEqual(result.deadline_at.hour, 13)
+
+
+class DsarSlaParityTest(unittest.TestCase):
+    """Tabela compartilhada com tests/dsar-and-minors.test.ts."""
+
+    def test_parity_table(self):
+        path = Path(__file__).with_name("dsar-sla-parity.json")
+        cases = json.loads(path.read_text(encoding="utf-8"))["cases"]
+        self.assertEqual(len(cases), 22)
+        t0 = datetime(2026, 11, 9, 10, 0, tzinfo=timezone.utc)
+        for c in cases:
+            with self.subTest(right=c["right"], regime=c["regime"]):
+                r = calculate_dsar_sla(c["right"], c["regime"], t0)
+                self.assertEqual(r.immediate, c["immediate"])
+                self.assertEqual(r.max_calendar_days, c["maxCalendarDays"])
+                self.assertEqual(r.normative_basis, c["normativeBasis"])
+                self.assertEqual(
+                    r.deadline_at, t0 + timedelta(days=c["maxCalendarDays"])
+                )
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   calculateDsarSla,
   classifyMinorAgeRules,
   planErasureDisposition,
+  type ControllerRegime,
+  type DsarRightType,
 } from "../skills/lgpd-dsar/assets/dsar-sla.ts";
 
 describe("DSAR SLAs (Standard vs. ATPP), Erasure Disposition & Minor Age Rules", () => {
@@ -124,4 +127,46 @@ describe("DSAR SLAs (Standard vs. ATPP), Erasure Disposition & Minor Age Rules",
     assert.equal(adult.band, "ADULT_18_PLUS");
     assert.equal(adult.adProfilingProhibited, false);
   });
+});
+
+describe("DSAR SLA parity table (shared with the Python port)", () => {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL("../skills/lgpd-dsar/assets/dsar-sla-parity.json", import.meta.url),
+      "utf8",
+    ),
+  ) as {
+    cases: Array<{
+      right: DsarRightType;
+      regime: ControllerRegime;
+      immediate: boolean;
+      maxCalendarDays: number;
+      normativeBasis: string;
+    }>;
+  };
+  const t0 = new Date("2026-11-09T10:00:00.000Z");
+
+  it("covers every right in both regimes exactly once", () => {
+    assert.equal(fixture.cases.length, 22);
+    const keys = fixture.cases.map((c) => `${c.right}/${c.regime}`);
+    assert.equal(new Set(keys).size, keys.length);
+    const rights = new Set(fixture.cases.map((c) => c.right));
+    assert.equal(rights.size, 11);
+    for (const right of rights) {
+      assert.deepEqual(
+        fixture.cases.filter((c) => c.right === right).map((c) => c.regime).sort(),
+        ["ATPP", "STANDARD"],
+      );
+    }
+  });
+
+  for (const c of fixture.cases) {
+    it(`${c.right} / ${c.regime}`, () => {
+      const r = calculateDsarSla({ right: c.right, regime: c.regime, requestedAt: t0 });
+      assert.equal(r.immediate, c.immediate);
+      assert.equal(r.maxCalendarDays, c.maxCalendarDays);
+      assert.equal(r.normativeBasis, c.normativeBasis);
+      assert.equal(r.deadlineAt.getTime(), t0.getTime() + c.maxCalendarDays * 86400000);
+    });
+  }
 });
