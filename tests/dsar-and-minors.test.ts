@@ -5,6 +5,8 @@ import {
   calculateDsarSla,
   classifyMinorAgeRules,
   planErasureDisposition,
+  type ControllerRegime,
+  type DsarRightType,
 } from "../skills/lgpd-dsar/assets/dsar-sla.ts";
 
 describe("DSAR SLAs (Standard vs. ATPP), Erasure Disposition & Minor Age Rules", () => {
@@ -144,8 +146,18 @@ describe("DSAR SLA parity table (shared with the Python port)", () => {
   };
   const t0 = new Date("2026-11-09T10:00:00.000Z");
 
-  it("covers every right in both regimes", () => {
+  it("covers every right in both regimes exactly once", () => {
     assert.equal(fixture.cases.length, 22);
+    const keys = fixture.cases.map((c) => `${c.right}/${c.regime}`);
+    assert.equal(new Set(keys).size, keys.length);
+    const rights = new Set(fixture.cases.map((c) => c.right));
+    assert.equal(rights.size, 11);
+    for (const right of rights) {
+      assert.deepEqual(
+        fixture.cases.filter((c) => c.right === right).map((c) => c.regime).sort(),
+        ["ATPP", "STANDARD"],
+      );
+    }
   });
 
   for (const c of fixture.cases) {
