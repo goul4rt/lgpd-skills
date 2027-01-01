@@ -94,6 +94,29 @@ model User {
 
 Script auxiliar para extração automática: [`assets/extract-prisma-annotations.sh`](assets/extract-prisma-annotations.sh).
 
+### SQLAlchemy, SQLModel e Django (Python)
+
+As mesmas anotações, em comentários `#`:
+
+```python
+# @lgpd:activity=a001
+# @lgpd:retention="active_account_plus_mci_6m_logs"
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)  # @lgpd:pii=direct
+    cpf: Mapped[str | None]  # @lgpd:pii=high @lgpd:encrypted=true
+```
+
+```python
+# @lgpd:activity=a001
+class Profile(models.Model):
+    cpf = models.CharField(max_length=14)  # @lgpd:pii=high @lgpd:encrypted=true
+```
+
+Extração (Python 3.10+, só stdlib, sem importar o projeto; aceita arquivo ou pasta): [`assets/extract_python_annotations.py`](assets/extract_python_annotations.py). O formato de saída é o mesmo do script do Prisma. Etiqueta fora de lugar, com o nome errado (`@lgdp:`) ou sem valor aparece como aviso no stderr. O script não descobre dado pessoal sozinho: campo sem anotação não entra no rascunho.
+
 ## Checklist de qualidade
 
 - [ ] Todas as tabelas/coleções com dados pessoais estão vinculadas a pelo menos uma atividade

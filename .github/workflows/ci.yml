@@ -88,5 +88,6 @@ jobs:
         working-directory: skills/lgpd-dsar/assets
         run: python -m unittest -v test_dsar_sla
 
-
-
+      - name: Run Python annotation extractor unittest
+        working-directory: skills/lgpd-data-mapping/assets
+        run: python -m unittest -v test_extract_python_annotations
